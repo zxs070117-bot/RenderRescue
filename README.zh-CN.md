@@ -4,9 +4,9 @@
 
 先扫一遍已经保存的图片。RenderRescue 会逐帧检查图片能否解码、尺寸是否符合预期，列出中间的缺口、损坏的文件和末尾没渲完的部分。你核对帧号后再启动补渲。已有文件全部保留，坏帧的替代件另存。
 
-[English](README.md) · [Windows 快速开始](#在-windows-上开始) · [12 帧跟练](docs/TUTORIAL.md) · [安全说明](SECURITY.md) · [实测记录](docs/VALIDATION.md) · [MIT](LICENSE)
+[下载 RC3](https://github.com/zxs070117-bot/RenderRescue/releases/tag/v0.2.0rc3) · [English](README.md) · [Windows 快速开始](#在-windows-上开始) · [12 帧跟练](docs/TUTORIAL.md) · [安全说明](SECURITY.md) · [实测记录](docs/VALIDATION.md) · [MIT](LICENSE)
 
-**0.2.0rc3 候选版** · 本地工作台与命令行 · 已测 Linux CPU · Windows x64 与 NVIDIA 待实机验证
+**0.2.0rc3 候选版** · 本地工作台与命令行 · 已测 Linux CPU · Windows x64 已通过 CI 自检 · NVIDIA 待实机验证
 
 ![真实示例，保留 7 帧，借用 1 帧，补渲 4 帧，得到 12 帧完整副本](docs/RenderRescue-demo-zh.gif)
 

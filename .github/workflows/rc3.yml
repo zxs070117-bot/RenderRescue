@@ -1,0 +1,88 @@
+name: RC3 pre-release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'zxs070117-bot/RenderRescue' && github.event.before == '029bb26733feeab0e133fa861bb29655751927c2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build system packages and verify the Linux archive offline
+        run: |
+          set -euo pipefail
+          python -m pip wheel --no-deps . -w dist
+          python -m pip download --only-binary=:all: --no-deps pillow==13.0.0 -d linux
+          echo "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca  $(echo linux/*.whl)" | sha256sum -c -
+          python packaging/build_linux.py dist/*.whl linux/*.whl
+          python packaging/build_windows.py dist/*.whl cache
+          unzip -tq dist/*Windows*.zip
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP"
+          root=$(echo "$RUNNER_TEMP"/RenderRescue-*-Linux-*)
+          sh "$root/start.sh" doctor
+          "$root/.venv/bin/python" -I packaging/windows/selftest.py
+          git archive --format=zip --prefix=RenderRescue-0.2.0rc3/ HEAD >dist/RenderRescue-0.2.0rc3-source.zip
+          cp docs/VALIDATION.md dist/RenderRescue-0.2.0rc3-Tests.md
+          cp docs/RenderRescue-demo-zh.gif dist/RenderRescue-0.2.0rc3-demo-zh.gif
+          cp docs/RenderRescue-Review.html dist/RenderRescue-Review.html
+          cp docs/RELEASE_DRAFT.md dist/RenderRescue-0.2.0rc3-Release.md
+          cd dist
+          sha256sum * > RenderRescue-0.2.0rc3-SHA256SUMS.txt
+          sha256sum -c *SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc3
+          path: dist/
+          if-no-files-found: error
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc3
+      - name: Run the exact portable release on Windows
+        shell: pwsh
+        run: |
+          Expand-Archive -Path (Get-ChildItem *Windows*.zip).FullName -DestinationPath "$env:RUNNER_TEMP/中文 Test"
+          Set-Location (Get-ChildItem "$env:RUNNER_TEMP/中文 Test" -Directory).FullName
+          .\Check_RenderRescue.cmd --ci
+          if ($LASTEXITCODE) { throw "Self-test failed" }
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc3
+      - name: Publish once and verify the downloaded files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c *SUMS.txt
+          tag=v0.2.0rc3
+          tail -n +2 *-Release.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
+            --title "RenderRescue $tag · Recover interrupted Blender renders" \
+            --notes-file "$RUNNER_TEMP/notes.md" ./*
+          gh release view "$tag" --json url,isPrerelease,assets --jq '{url,isPrerelease,assets:[.assets[].name]}'
+          gh release download "$tag" -D downloaded
+          cd downloaded
+          sha256sum -c ../*SUMS.txt

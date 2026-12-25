@@ -4,9 +4,9 @@
 
 RenderRescue checks the numbered images on disk, shows which ones decode at the expected size and prepares a list of missing or damaged frames. Review the list before Blender starts. Existing files stay untouched, even when they’re broken.
 
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [12-frame tutorial](docs/TUTORIAL.md) · [Safety](SECURITY.md) · [Test results](docs/VALIDATION.md) · [MIT](LICENSE)
+[Download RC3](https://github.com/zxs070117-bot/RenderRescue/releases/tag/v0.2.0rc3) · [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [12-frame tutorial](docs/TUTORIAL.md) · [Safety](SECURITY.md) · [Test results](docs/VALIDATION.md) · [MIT](LICENSE)
 
-**0.2.0rc3** · Local browser UI + CLI · Linux CPU tested · Windows x64 and NVIDIA hardware checks pending
+**0.2.0rc3** · Local browser UI + CLI · Linux CPU tested · Windows x64 CI smoke-tested · NVIDIA hardware pending
 
 ![Real Blender demo. Seven original frames plus one borrowed frame and four renders produce twelve verified copies.](docs/RenderRescue-demo.gif)
 
@@ -30,7 +30,7 @@ RenderRescue checks the numbered images on disk, shows which ones decode at the 
 Choose the system archive in the **RC3 pre-release assets**. The source ZIP requires a separate Python installation. Scanning PNG sequences needs neither Blender nor FFmpeg. Install Blender to read scenes and re-render, and FFmpeg with libx264 to export silent MP4 previews. Your images stay on this computer.
 
 
-**Windows x64 archive** · Extract the entire folder. Double-click `Start_RenderRescue.cmd` for portable use or `Install.cmd` for optional per-user installation. Python and Pillow are included. See `START.txt` for removal. Unsigned candidate, awaiting native Windows tests.
+**Windows x64 archive** · Extract the entire folder. Double-click `Start_RenderRescue.cmd` for portable use or `Install.cmd` for optional per-user installation. Python and Pillow are included. See `START.txt` for removal. Unsigned candidate. Windows CI covers the portable self-test. Desktop installation and GPU rendering still need hands-on testing.
 
 **Linux offline archive** · x86-64, CPython 3.12, glibc 2.28+ and venv. Extract and run `sh start.sh`. For a quick check use `sh start.sh doctor`.
 

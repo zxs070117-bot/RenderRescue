@@ -4,6 +4,15 @@
 
 **结论**　已形成可供公开测试的候选包。Linux 完成真实补渲、合并、独立组装、预览、界面与离线安装验证。Windows 和 NVIDIA 成功渲染尚无实机证据，不建议标记为稳定版。本记录为发布前本地测试结果。
 
+## Public RC3 · Windows correction
+
+The first hosted Windows run exposed a false file-change warning when comparing path and handle metadata. The public build checks identity using equivalent descriptors while retaining path checks. Use the GitHub release assets in place of earlier private builds with the same version.
+
+- [Linux Blender](https://github.com/zxs070117-bot/RenderRescue/actions/runs/51772598659/job/160053307901) passed all 91 tests. Local Linux also passed 91/91 in 76.359 s. See [log](evidence/linux-rc3-public.txt).
+- [Windows Python 3.13](https://github.com/zxs070117-bot/RenderRescue/actions/runs/51772598659/job/160053308296) passed 76, skipped 15. [Windows portable](https://github.com/zxs070117-bot/RenderRescue/actions/runs/51772598659/job/160053308399) passed offline self-test including transfer, verification, original preservation and local UI assets. No interactive installer or GPU test implied.
+
+公开包修复了 Windows 文件状态误判。请以 GitHub Release 的文件及对应校验值为准。以下为修复前的本地记录。
+
 ## RC3 验收结论
 
 - Linux 两轮均为 **90/90，通过且无跳过**，分别用时 80.572 秒与 75.938 秒。新增 5 项覆盖输入、可执行文件、任务互斥、元数据范围和真实工程读取。包含原 85 项。首轮后修改了切换文件夹的前端清理逻辑，再做全量回归。

@@ -16,7 +16,7 @@ The last image in our demo is frame 10. The saved shot ends at 12. **Read scene*
 
 Start with **Try the sample sequence**. For the 12-frame recovery demo, copy `examples/demo_project` and follow `docs/TUTORIAL.md`. Only open trusted projects. Stop other programs writing to the sequence before recovery. Blender and FFmpeg are separate installations.
 
-**Tested on Linux** with Blender 4.3.2 Cycles CPU and FFmpeg 7.1.6. Two runs passed 90/90 tests each, including a forced Blender interruption. Native Windows, CUDA and OptiX success remain unverified. This pre-release works on numbered images. It cannot resume a partial MP4 or restore unsaved samples.
+**Tested on Linux** with Blender 4.3.2 Cycles CPU and FFmpeg 7.1.6. The final Linux suite passed 91/91 tests, including a forced Blender interruption. Windows CI passed the portable self-test after a file identity fix. The interactive installer, CUDA and OptiX still need hardware testing. This pre-release works on numbered images. It cannot resume a partial MP4 or restore unsaved samples.
 
 ## 中文说明
 
@@ -26,7 +26,7 @@ Start with **Try the sample sequence**. For the 12-frame recovery demo, copy `ex
 
 **Windows 用户**下载 `Windows-x64.zip` 结尾的文件，全部解压，先双击 `Check_RenderRescue.cmd` 自检，再启动 `Start_RenderRescue.cmd`。Linux 用户按上表选择。打开示例帧序列即可体验扫描。补渲需另装 Blender，导出 MP4 需带 libx264 的 FFmpeg。第一次请使用副本，操作前停止其他写入。
 
-**候选版验证范围**涵盖 Linux CPU 两轮各 90 项测试，包括强制中断 Blender 后恢复。Windows 包未签名，Windows 和 NVIDIA 显卡成功路径尚待实机验证。只能恢复图片序列，不能续写中断的 MP4 或找回单帧未保存的采样。
+**候选版验证范围**涵盖 Linux CPU 全部 91 项测试，包括强制中断 Blender 后恢复。已修复 Windows 文件变化误判，便携包通过 Windows CI 自检。安装包未签名，交互安装及 NVIDIA 显卡仍待实机验证。只能恢复图片序列，不能续写中断的 MP4 或找回单帧未保存的采样。
 
 ### Help test RC3 · 欢迎反馈
 
