@@ -133,6 +133,23 @@ def _snap(s):
     return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
 
 
+def _same_open_file(stream, path, expected):
+    """Check identity without mixing Windows path and descriptor metadata."""
+    opened = os.fstat(stream.fileno())
+    if os.name != "nt":
+        return _snap(opened) == expected
+    # Windows path stat and fstat can expose different file identifiers or
+    # timestamp precision. Compare two descriptors and recheck the full path
+    # snapshot independently. Reject filesystems without usable identifiers.
+    if _snap(path.lstat()) != expected or opened.st_size != expected[2]:
+        return False
+    with path.open("rb") as other:
+        current = os.fstat(other.fileno())
+        if not opened.st_ino or _snap(opened) != _snap(current):
+            return False
+        return _snap(path.lstat()) == expected
+
+
 class _Unsupported(Exception):
     """The file cannot be verified, so we must not call it corrupt."""
 
@@ -681,7 +698,7 @@ def merge(
             ) as tf:
                 tmp = Path(tf.name)
                 with src.open("rb") as sf:
-                    if _snap(os.fstat(sf.fileno())) != _snap(before):
+                    if not _same_open_file(sf, src, _snap(before)):
                         raise RuntimeError("Source changed while opening")
                     shutil.copyfileobj(sf, tf, 1024 * 1024)
                 tf.flush()

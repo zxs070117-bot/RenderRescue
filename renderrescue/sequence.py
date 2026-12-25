@@ -95,7 +95,7 @@ def _copy_verified(path, dest, snapshot, dims):
         raise ValueError("Source changed after review: " + path.name)
     h = hashlib.sha256()
     with path.open("rb") as src, dest.open("xb") as out:
-        if core._snap(os.fstat(src.fileno())) != snapshot:
+        if not core._same_open_file(src, path, snapshot):
             raise ValueError("Source changed while opening.")
         for block in iter(lambda: src.read(1024 * 1024), b""):
             h.update(block)
@@ -199,7 +199,7 @@ def verify_receipt(directory):
                 continue
             h = hashlib.sha256()
             with path.open("rb") as f:
-                if core._snap(os.fstat(f.fileno())) != core._snap(s):
+                if not core._same_open_file(f, path, core._snap(s)):
                     problems[name] = "changed"
                     continue
                 for block in iter(lambda: f.read(1024 * 1024), b""):

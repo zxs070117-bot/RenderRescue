@@ -34,6 +34,15 @@ class TransferTests(unittest.TestCase):
     def plan(self):
         return plan_transfer(self.report, self.dst, 0)
 
+    def test_open_file_identity(self):
+        a, b = self.base / "a", self.base / "b"
+        a.write_bytes(b"same")
+        b.write_bytes(b"same")
+        snapshot = core._snap(a.lstat())
+        with a.open("rb") as original, b.open("rb") as unrelated:
+            self.assertTrue(core._same_open_file(original, a, snapshot))
+            self.assertFalse(core._same_open_file(unrelated, a, snapshot))
+
     def test_dry_run_true_bytes(self):
         result = self.plan()["summary"]
         self.assertEqual(result["copy"], [1, 3, 5])
