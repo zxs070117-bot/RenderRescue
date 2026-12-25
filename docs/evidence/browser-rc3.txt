@@ -1,0 +1,29 @@
+Chromium 141.0.7390.0
+welcome 0 []
+sample 0 []
+mobile 0 []
+read 0 []
+read-en 0 []
+reader-mobile 0 []
+actual 0 []
+actual-en 0 []
+issue 0 []
+issue-en 0 []
+merge-plan 0 []
+已复制：8 · 保留冲突：0 · 相同或跳过：0
+merged 0 []
+merged-en 0 []
+render-plan 0 []
+新增帧：7, 11–12 · 保留：0
+原有坏帧未替换；已验证的替代文件：
+#4 → /tmp/RenderRescue-fo3_kqf0/demo/frames/renderrescue-job-v5w4r7p6/alternates/shot_0004.png
+重新扫描并选择「组装完整序列」，即可生成独立副本。
+/tmp/RenderRescue-fo3_kqf0/demo/frames/renderrescue-job-v5w4r7p6
+copy-plan 0 []
+已验证副本：/tmp/RenderRescue-fo3_kqf0/demo/RenderRescue-dmksru8c
+built 0 []
+english 0 []
+drive-plan 0 []
+Copied 11 · matched 0 · remaining holes: 4
+/tmp/RenderRescue-fo3_kqf0/demo/destination
+drive-scan 0 []

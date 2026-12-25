@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "renderrescue"
+version = "0.2.0rc3"
+description = "A local-first rescue bench for interrupted Blender image sequences"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "RenderRescue contributors" }]
+keywords = ["blender", "rendering", "animation", "image-sequence", "recovery"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: 3D Rendering",
+]
+dependencies = ["Pillow>=11.1"]
+
+[project.scripts]
+renderrescue = "renderrescue.cli:main"
+
+[tool.setuptools]
+packages = ["renderrescue"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+renderrescue = ["static/*", "static/**/*"]

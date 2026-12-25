@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0rc1",
+  "os": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "pillow": "13.0.0",
+  "ffmpeg": true,
+  "ffprobe": true,
+  "blender": true,
+  "blender_version": "4.3.2",
+  "engine": "CYCLES",
+  "supported": true,
+  "limitations": [],
+  "device_probes": {
+    "CPU": "Cycles CPU",
+    "CUDA": "Probe failed: No CUDA device was found by Blender; refusing silent CPU fallback.",
+    "OPTIX": "Probe failed: OPTIX is unavailable in this Blender build: bpy_struct: item.attr = val: enum \"OPTIX\" not found in ('NONE', 'CUDA', 'HIP')"
+  }
+}

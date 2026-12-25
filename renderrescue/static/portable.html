@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>RenderRescue · Frame review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b1119;
+        color: #f4f6fb;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 860px;
+        padding: 16px 18px 28px;
+        margin: auto;
+      }
+      header,
+      section,
+      .line,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header {
+        padding: 0 0 16px;
+        border-bottom: 1px solid #27323e;
+        font-size: 19px;
+        letter-spacing: -0.5px;
+      }
+      strong span {
+        color: #ffbe79;
+      }
+      button {
+        background: #1a2431;
+        color: inherit;
+        cursor: pointer;
+        min-height: 40px;
+        min-width: 40px;
+        padding: 8px 14px;
+        border: 1px solid #354454;
+        border-radius: 10px;
+        font: inherit;
+        font-weight: 550;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+      button:focus-visible {
+        outline: 3px solid #f4c68e;
+      }
+      #lang {
+        font-size: 12px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 16px 0 12px;
+        letter-spacing: -0.6px;
+      }
+      nav {
+        padding: 4px;
+        border-radius: 13px;
+        background: #17212c;
+        gap: 4px;
+      }
+      nav button {
+        flex: 1;
+        color: #aec1d2;
+        border: 0;
+        background: none;
+        font-size: 14px;
+      }
+      nav button[aria-pressed="true"] {
+        background: #ffd09b;
+        color: #221d18;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #total {
+        font-size: 32px;
+        letter-spacing: -1px;
+        line-height: 1.15;
+        font-weight: 720;
+        color: #84e5ce;
+      }
+      #stats {
+        padding: 15px 0 12px;
+      }
+      small,
+      footer,
+      #meta,
+      #legend {
+        color: #a8b8c9;
+        font-size: 12px;
+      }
+      #meta {
+        text-align: right;
+        max-width: 55%;
+      }
+      #screen {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background: #121b26;
+        aspect-ratio: 16/8;
+        max-height: 340px;
+        width: 100%;
+        overflow: hidden;
+        border: 1px solid #313f50;
+        border-radius: 15px;
+      }
+      img {
+        object-fit: contain;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      #tag {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        background: #0c111bdd;
+        color: white;
+        font: 600 13px monospace;
+        padding: 5px 8px;
+        border-radius: 7px;
+      }
+      #empty {
+        padding: 16px;
+        text-align: center;
+        color: #bacada;
+      }
+      #controls {
+        padding: 12px 0;
+      }
+      #frame {
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      #tiles {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 7px;
+        margin: 12px 0;
+      }
+      #tiles button {
+        font: 700 14px monospace;
+        min-width: 0;
+        min-height: 42px;
+        border: 0;
+        color: #08151d;
+        padding: 4px 0;
+        overflow-wrap: anywhere;
+        border-radius: 7px;
+      }
+      #tiles button[aria-pressed="true"] {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      #legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px 14px;
+      }
+      #legend i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-right: 5px;
+        border-radius: 3px;
+      }
+      .s0 {
+        background: #82cfbf;
+      }
+      .s1 {
+        background: #ffbf7d;
+      }
+      .s2 {
+        background: repeating-linear-gradient(
+          -45deg,
+          #ff9898,
+          #ff9898 6px,
+          #f77e80 6px,
+          #f77e80 10px
+        );
+      }
+      .s3 {
+        background: #9baeed;
+      }
+      .s4 {
+        background: #a3adb8;
+      }
+      .s5 {
+        background: #c5a0ed;
+      }
+      #note {
+        overflow-wrap: anywhere;
+        margin: 18px 0 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #192634;
+        font-size: 14px;
+        max-height: 160px;
+        overflow: auto;
+      }
+      #nextIssue {
+        font-size: 13px;
+        color: #ffd09b;
+        flex-shrink: 0;
+      }
+      footer {
+        padding-top: 4px;
+      }
+      @media (max-width: 640px) {
+        #tiles {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        h1 {
+          font-size: 22px;
+        }
+        button {
+          padding: 7px 10px;
+        }
+        #screen {
+          aspect-ratio: 16/9;
+        }
+        #total {
+          font-size: 27px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>Render<span>Rescue</span></strong
+        ><button id="lang"></button>
+      </header>
+      <h1 id="title"></h1>
+      <nav id="switch">
+        <button id="before"></button><button id="after"></button>
+      </nav>
+      <section id="stats">
+        <div>
+          <div id="total"></div>
+          <small id="caption"></small>
+        </div>
+        <div id="meta"></div>
+      </section>
+      <div id="screen">
+        <div id="empty"></div>
+        <img id="image" hidden alt="" /><span id="tag"></span>
+      </div>
+      <section id="controls">
+        <div id="frame"></div>
+        <div class="line">
+          <button id="prev">←</button><button id="next">→</button>
+        </div>
+      </section>
+      <div id="tiles"></div>
+      <div class="line">
+        <div id="legend"></div>
+        <button id="nextIssue"></button>
+      </div>
+      <div id="note"></div>
+      <footer id="foot"></footer>
+      <noscript
+        >Open this file in a browser with JavaScript enabled.
+        请用浏览器打开此文件。</noscript
+      >
+    </main>
+    <script>
+      const data = __RR_DATA__;
+      const $ = (k) => document.getElementById(k),
+        put = (k, s) => ($(k).textContent = s);
+      let zh = data.zh,
+        mode = 0,
+        idx = 0;
+      const t = (a, b) => (zh ? b : a);
+      function draw() {
+        const d = data.sets[mode],
+          a = d.states,
+          n = a.length,
+          num = d.start + idx,
+          status = zh
+            ? ["完整", "缺失", "损坏", "写入中", "未验证", "尺寸不符"]
+            : ["Valid", "Missing", "Damaged", "Busy", "Unverified", "Mismatch"];
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        put("lang", t("中文", "English"));
+        put("title", t("Frame review", "逐帧检查报告"));
+        $("switch").hidden = data.sets.length < 2;
+        put("before", t("Before", "恢复前"));
+        put("after", t("After", "恢复后"));
+        ["before", "after"].forEach((k, i) =>
+          $(k).setAttribute("aria-pressed", String(i === mode)),
+        );
+        put("total", d.count + " / " + n);
+        put("caption", t("Verified frames", "完整帧"));
+        put(
+          "meta",
+          (d.width ? d.width + " × " + d.height + " · " : "") +
+            ((100 * d.count) / n).toFixed(1) +
+            "%",
+        );
+        put("tag", "#" + num);
+        put(
+          "frame",
+          status[a[idx]] +
+            (d.sizes[idx]
+              ? " · " + (d.sizes[idx] / 1024).toFixed(1) + " KiB"
+              : ""),
+        );
+        const img = $("image"),
+          pic = d.pictures[idx];
+        img.hidden = !pic;
+        if (pic) img.src = "data:image/jpeg;base64," + pic;
+        else img.removeAttribute("src");
+        put(
+          "empty",
+          pic
+            ? ""
+            : a[idx]
+              ? status[a[idx]]
+              : t("No embedded thumbnail", "未嵌入该帧缩略图"),
+        );
+        $("prev").disabled = idx === 0;
+        $("next").disabled = idx === n - 1;
+        $("tiles").replaceChildren();
+        const start = Math.floor(idx / 48) * 48;
+        for (let i = start; i < Math.min(n, start + 48); i++) {
+          const b = document.createElement("button");
+          b.textContent = d.start + i;
+          b.className = "s" + a[i];
+          b.setAttribute("aria-pressed", String(i === idx));
+          b.setAttribute(
+            "aria-label",
+            "#" + (d.start + i) + " " + status[a[i]],
+          );
+          b.onclick = () => {
+            idx = i;
+            draw();
+          };
+          $("tiles").append(b);
+        }
+        $("legend").replaceChildren();
+        const counts = status.map(() => 0);
+        a.forEach((i) => counts[i]++);
+        counts.forEach((count, i) => {
+          if (!count) return;
+          const el = document.createElement("span"),
+            sw = document.createElement("i");
+          sw.className = "s" + i;
+          el.append(sw, status[i] + " " + count);
+          $("legend").append(el);
+        });
+        put("nextIssue", t("Next issue", "下一异常"));
+        $("nextIssue").disabled = d.count === n;
+        put(
+          "note",
+          d.count === n
+            ? t("All requested frames decoded.", "所选范围内的帧全部通过解码。")
+            : t("Repair candidates · ", "建议补渲 · ") +
+                (d.repairs || "—") +
+                (counts.slice(3).some(Boolean)
+                  ? t(" · Held frames require review.", " · 暂缓帧需人工核对。")
+                  : ""),
+        );
+        put(
+          "foot",
+          t(
+            "Offline snapshot · Select a frame number to inspect. No connection to Blender or the source files.",
+            "离线快照 · 点选帧号查看。此页不连接 Blender，也不会读取原始目录。",
+          ),
+        );
+      }
+      $("prev").onclick = () => {
+        if (idx > 0) idx--;
+        draw();
+      };
+      $("next").onclick = () => {
+        if (idx + 1 < data.sets[mode].states.length) idx++;
+        draw();
+      };
+      $("nextIssue").onclick = () => {
+        const a = data.sets[mode].states;
+        for (let i = 1; i <= a.length; i++) {
+          const k = (idx + i) % a.length;
+          if (a[k]) {
+            idx = k;
+            break;
+          }
+        }
+        draw();
+      };
+      $("before").onclick = () => {
+        mode = 0;
+        draw();
+      };
+      $("after").onclick = () => {
+        mode = 1;
+        draw();
+      };
+      $("lang").onclick = () => {
+        zh = !zh;
+        draw();
+      };
+      draw();
+    </script>
+  </body>
+</html>

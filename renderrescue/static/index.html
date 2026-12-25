@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#12171b" />
+    <title>RenderRescue · Sequence desk</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell bar">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M4 29L17 6h9L13 29z" fill="#f8ad66" />
+            <path d="M18 29l8-14 10 17h-9l-2-4-2 4h-7z" fill="#e2e5e2" /></svg
+          ><span>Render<strong>Rescue</strong></span>
+        </div>
+        <div class="topRight">
+          <span class="local"
+            ><i></i
+            ><span
+              data-en="Offline workspace"
+              data-zh="本地工作台"
+            ></span></span
+          ><button
+            id="doctor"
+            class="tiny"
+            data-en="Check tools"
+            data-zh="环境检测"
+          ></button
+          ><button id="lang" class="tiny" type="button">中文</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="banner" role="status" id="health" hidden></div>
+      <section class="intro">
+        <div>
+          <div class="eyebrow">
+            <span class="rule"></span
+            ><span
+              data-en="FRAME RECOVERY  /  V0.2 RC3"
+              data-zh="帧序列救援  /  V0.2 RC3"
+            ></span>
+          </div>
+          <h1 data-en="Sequence desk" data-zh="帧序列工作台"></h1>
+          <p
+            class="sub"
+            data-en="Check an interrupted Blender render and recover only the frames you need."
+            data-zh="检查中断的 Blender 渲染，只补缺失和损坏的帧。"
+          ></p>
+        </div>
+        <button id="demo" type="button" class="demo">
+          <span class="play">▷</span>
+          <span
+            data-en="Try the sample sequence"
+            data-zh="打开示例帧序列"
+          ></span>
+        </button>
+      </section>
+      <div
+        id="message"
+        class="banner"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+      <div class="columns">
+        <section class="panel settings">
+          <div class="sectionHead">
+            <span class="count">01</span>
+            <h2 data-en="Scan source" data-zh="扫描来源"></h2>
+          </div>
+          <p
+            class="hint"
+            data-en="Stopped render? Point to its image sequence, not the .blend or movie."
+            data-zh="渲染中断后，选择图片序列的文件夹，而不是工程或视频。"
+          ></p>
+          <form id="scanform">
+            <label
+              for="folder"
+              data-en="Frame folder"
+              data-zh="帧文件夹"
+            ></label>
+            <div class="path">
+              <input
+                id="folder"
+                type="text"
+                placeholder="D:\renders\shot01"
+                required
+                autocomplete="off"
+              /><button
+                type="button"
+                class="pick"
+                data-pick="folder"
+                data-kind="folder"
+                aria-label="Browse frame folder"
+              >
+                …
+              </button>
+            </div>
+            <button
+              class="tiny"
+              id="detect"
+              type="button"
+              data-en="Find filename patterns"
+              data-zh="识别文件名模板"
+            ></button>
+            <select id="patterns" hidden aria-label="Patterns"></select>
+            <small
+              id="observed"
+              hidden
+              data-en="Observed numbers only. Set the intended first and last frame below."
+              data-zh="仅列出已发现的编号，请在下方填写原计划的起止帧。"
+            ></small>
+            <label
+              for="pattern"
+              data-en="Filename pattern"
+              data-zh="文件名模板"
+            ></label
+            ><input
+              id="pattern"
+              type="text"
+              value="####.png"
+              required
+              autocomplete="off"
+            /><small
+              data-en="Each # is one padded frame digit."
+              data-zh="一个 # 对应一位帧编号。"
+            ></small>
+            <div class="fields">
+              <div>
+                <label
+                  for="start"
+                  data-en="First frame"
+                  data-zh="起始帧"
+                ></label
+                ><input
+                  id="start"
+                  type="number"
+                  value="1"
+                  min="-10000000"
+                  required
+                />
+              </div>
+              <div>
+                <label for="end" data-en="Last frame" data-zh="结束帧"></label
+                ><input
+                  id="end"
+                  type="number"
+                  value="250"
+                  min="-10000000"
+                  required
+                />
+              </div>
+            </div>
+            <div id="fileExample" dir="auto"></div>
+            <details id="advanced">
+              <summary
+                data-en="Precision settings"
+                data-zh="精细扫描设置"
+              ></summary>
+              <div class="fields">
+                <div>
+                  <label
+                    for="width"
+                    data-en="Expected width"
+                    data-zh="预期宽度"
+                  ></label
+                  ><input id="width" type="number" placeholder="Auto" min="1" />
+                </div>
+                <div>
+                  <label
+                    for="height"
+                    data-en="Expected height"
+                    data-zh="预期高度"
+                  ></label
+                  ><input
+                    id="height"
+                    type="number"
+                    placeholder="Auto"
+                    min="1"
+                  />
+                </div>
+              </div>
+              <label
+                for="seconds_per_frame"
+                data-en="Observed seconds / frame (optional)"
+                data-zh="实测秒数 / 帧（可选）"
+              ></label
+              ><input
+                id="seconds_per_frame"
+                type="number"
+                placeholder="12"
+                min="0.000001"
+                step="any"
+              /><label
+                for="settle_seconds"
+                data-en="Age guard (seconds)"
+                data-zh="写入保护期（秒）"
+              ></label
+              ><input
+                id="settle_seconds"
+                type="number"
+                value="3"
+                min="0"
+                max="86400"
+                step="any"
+              /><small
+                data-en="Very recent files may still be rendering."
+                data-zh="避免把尚在写入的帧误报为坏帧。"
+              ></small>
+            </details>
+            <button id="scan" class="primary" type="submit">
+              <span data-en="Scan sequence" data-zh="扫描帧序列"></span><b>→</b>
+            </button>
+            <div class="footnote">
+              <span class="shield">◇</span
+              ><span
+                data-en="Read-only. Source images stay untouched."
+                data-zh="只读扫描，不修改原始帧。"
+              ></span>
+            </div>
+          </form>
+        </section>
+        <section class="right">
+          <div class="stats">
+            <article>
+              <span
+                class="statTitle"
+                data-en="HEALTHY FRAMES"
+                data-zh="完整帧"
+              ></span>
+              <div class="statline">
+                <b id="good">—</b><small id="denom"></small>
+              </div>
+              <span class="pinline good"></span>
+            </article>
+            <article>
+              <span
+                class="statTitle"
+                data-en="TO RECOVER"
+                data-zh="需补渲"
+              ></span>
+              <div class="statline">
+                <b id="repair">—</b
+                ><small data-en="frames" data-zh="帧"></small>
+              </div>
+              <span class="pinline repair"></span>
+            </article>
+            <article>
+              <span
+                class="statTitle"
+                data-en="EST. RENDER TIME"
+                data-zh="预计补渲时间"
+              ></span>
+              <div class="statline"><b id="eta">—</b></div>
+              <span class="pinline time"></span>
+            </article>
+          </div>
+          <div class="panel mapPanel">
+            <div class="mapHead">
+              <div class="sectionHead">
+                <span class="count">02</span>
+                <h2 data-en="Frame map" data-zh="逐帧状态"></h2>
+              </div>
+              <span class="meta" id="mapMeta">—</span>
+            </div>
+            <div id="empty">
+              <div class="welcome">
+                <span
+                  class="eyebrow"
+                  data-en="BEFORE YOU SCAN"
+                  data-zh="扫描前准备"
+                ></span>
+                <h3
+                  data-en="Where did the render stop?"
+                  data-zh="渲染停在哪一帧？"
+                ></h3>
+                <p
+                  class="hint"
+                  data-en="Select the frame folder and find its filename pattern. Enter the planned end frame, even if the last image is missing."
+                  data-zh="先选择帧文件夹，识别文件名模板。结束帧请填原计划的最后一帧，哪怕它还没生成。"
+                ></p>
+                <div class="sceneReader">
+                  <label
+                    for="trusted"
+                    data-en="Read settings from a trusted .blend (optional)"
+                    data-zh="从可信的 .blend 读取设置（可选）"
+                  ></label>
+                  <div class="path">
+                    <input
+                      id="trusted"
+                      placeholder="D:\projects\scene.blend"
+                      autocomplete="off"
+                    /><button
+                      type="button"
+                      class="pick"
+                      data-pick="trusted"
+                      data-kind="blend"
+                      aria-label="Browse .blend"
+                    >
+                      …
+                    </button>
+                  </div>
+                  <div class="readerActions">
+                    <button
+                      type="button"
+                      id="readScene"
+                      class="outline"
+                      data-en="Read scene"
+                      data-zh="读取场景"
+                    ></button>
+                    <small
+                      data-en="Opens Blender locally. No render starts."
+                      data-zh="会在本机启动 Blender 读取工程，不会开始渲染。"
+                    ></small>
+                  </div>
+                  <div id="sceneInfo" role="status" hidden></div>
+                  <button
+                    type="button"
+                    id="useScene"
+                    class="outline"
+                    hidden
+                    data-en="Use range, size & FPS"
+                    data-zh="填入帧段、尺寸和帧率"
+                  ></button>
+                </div>
+              </div>
+            </div>
+            <div id="inspection" hidden>
+              <div class="monitor">
+                <label class="check"
+                  ><input id="watch" type="checkbox" /><span
+                    data-en="Watch folder · 30 s"
+                    data-zh="监控目录 · 每 30 秒"
+                  ></span></label
+                ><span id="lastChecked"></span>
+              </div>
+              <progress id="coverage" max="100" value="0"></progress>
+              <div class="inspector">
+                <div id="view">
+                  <img
+                    id="still"
+                    alt="Selected render frame thumbnail"
+                    hidden
+                  />
+                  <div id="noStill"></div>
+                  <span id="frameBadge"></span>
+                </div>
+                <div class="inspectorInfo">
+                  <div
+                    class="eyebrow"
+                    data-en="FRAME INSPECTOR"
+                    data-zh="帧信息"
+                  ></div>
+                  <h3 id="frameName"></h3>
+                  <div id="frameStatus" class="status"></div>
+                  <div class="detail" id="frameDetail"></div>
+                  <div class="nav">
+                    <button type="button" id="prev" aria-label="Previous frame">
+                      ←</button
+                    ><button type="button" id="next" aria-label="Next frame">
+                      →</button
+                    ><button
+                      id="issue"
+                      data-en="Next issue"
+                      data-zh="下一处异常"
+                    ></button>
+                  </div>
+                </div>
+              </div>
+              <div class="maplabel">
+                <span
+                  data-en="Click a frame to inspect"
+                  data-zh="点击色块查看单帧"
+                ></span
+                ><span id="page"></span>
+              </div>
+              <div id="grid" aria-label="Frame status map"></div>
+              <div class="legend" id="legend"></div>
+              <div class="pagers" id="pagers" hidden>
+                <button id="pgprev" class="tiny">←</button
+                ><button id="pgnext" class="tiny">→</button>
+              </div>
+            </div>
+          </div>
+          <section id="summary" class="panel summary" hidden>
+            <div>
+              <span
+                class="statTitle"
+                data-en="REPAIR RANGES"
+                data-zh="建议补渲区间"
+              ></span>
+              <p id="ranges"></p>
+            </div>
+            <div>
+              <span
+                class="statTitle"
+                data-en="SPACE ESTIMATE"
+                data-zh="预计所需空间"
+              ></span>
+              <p id="space"></p>
+            </div>
+            <div>
+              <button
+                id="json"
+                class="outline"
+                type="button"
+                data-en="Export scan JSON ↓"
+                data-zh="导出扫描报告 ↓"
+              ></button>
+            </div>
+            <div class="help reportRow">
+              <button
+                class="tiny needs"
+                id="htmlReport"
+                data-en="Offline HTML ↓"
+                data-zh="离线报告 HTML ↓"
+              ></button>
+              <label class="check"
+                ><input type="checkbox" id="embed" /><span
+                  data-en="Include up to 24 thumbnails · contains scene images"
+                  data-zh="嵌入最多 24 张缩略图，含实际画面"
+                ></span
+              ></label>
+            </div>
+            <div class="help" id="receipt" hidden>
+              <button
+                id="verify"
+                class="tiny needs"
+                data-en="Recheck SHA-256"
+                data-zh="复核组装校验值"
+              ></button>
+              <span id="verified" role="status"></span>
+            </div>
+            <div class="help" id="advice"></div>
+            <div id="warnings" class="warnings"></div>
+          </section>
+        </section>
+      </div>
+      <section class="panel actions">
+        <div class="sectionHead">
+          <span class="count">03</span>
+          <h2 data-en="Recovery actions" data-zh="救援操作"></h2>
+          <span
+            id="lock"
+            class="actionMeta"
+            data-en="Scan a sequence first"
+            data-zh="请先扫描序列"
+          ></span>
+        </div>
+        <div class="tabs" role="tablist">
+          <button
+            role="tab"
+            aria-selected="true"
+            aria-controls="previewPane"
+            id="tabPreview"
+            data-tab="previewPane"
+            data-en="Preview movie"
+            data-zh="视频预览"
+          ></button
+          ><button
+            role="tab"
+            aria-controls="planPane"
+            id="tabPlan"
+            data-tab="planPane"
+            data-en="Resume render"
+            data-zh="断点续渲"
+          ></button
+          ><button
+            role="tab"
+            aria-controls="mergePane"
+            id="tabMerge"
+            data-tab="mergePane"
+            data-en="Merge folders"
+            data-zh="合并序列"
+          ></button>
+          <button
+            role="tab"
+            aria-controls="buildPane"
+            id="tabBuild"
+            data-tab="buildPane"
+            data-en="Assemble sequence"
+            data-zh="组装完整序列"
+          ></button>
+          <button
+            role="tab"
+            id="tabTransfer"
+            aria-controls="transferPane"
+            data-tab="transferPane"
+            data-en="Switch drive"
+            data-zh="换盘续渲"
+          ></button>
+        </div>
+        <div
+          class="tabbody"
+          role="tabpanel"
+          aria-labelledby="tabTransfer"
+          id="transferPane"
+          hidden
+        >
+          <p
+            class="hint"
+            data-en="Stop all writers. Copy verified frames to an empty folder on another drive. If interrupted, choose that same folder again. The original stays in place."
+            data-zh="先停止其他渲染进程。选择另一块盘的空目录，只复制完整帧。中途停止后可再次选择同一目录续传，原盘文件全部保留。"
+          ></p>
+          <div class="actionline">
+            <div class="grow">
+              <label
+                for="drive"
+                data-en="Destination folder"
+                data-zh="新盘目标目录"
+              ></label>
+              <div class="path">
+                <input id="drive" placeholder="E:\RenderRescue\Shot01" /><button
+                  class="pick"
+                  data-kind="folder"
+                  data-pick="drive"
+                  aria-label="Choose destination"
+                >
+                  …
+                </button>
+              </div>
+            </div>
+            <div class="narrow">
+              <label
+                for="diskFloor"
+                data-en="Free MiB"
+                data-zh="预留 MiB"
+              ></label
+              ><input type="number" id="diskFloor" min="0" value="512" />
+            </div>
+            <button
+              class="outline needs"
+              id="transfer"
+              disabled
+              data-en="Review transfer"
+              data-zh="预检换盘"
+            ></button>
+          </div>
+          <button
+            class="tiny"
+            id="continueDrive"
+            hidden
+            data-en="Scan destination & plan"
+            data-zh="扫描新目录并准备续渲"
+          ></button>
+        </div>
+        <div
+          class="tabbody"
+          role="tabpanel"
+          aria-labelledby="tabBuild"
+          id="buildPane"
+          hidden
+        >
+          <p
+            class="hint"
+            data-en="Keep every verified original. Fill gaps and damaged frames from one matching alternates folder. Create a new subfolder with independent copies and SHA-256 checksums."
+            data-zh="优先保留完整原帧，从同一镜头的 alternates 目录补齐缺失和损坏帧。将在目标位置新建子目录，逐帧复制并校验 SHA-256。"
+          ></p>
+          <div class="actionline">
+            <div class="grow">
+              <label
+                for="alternate"
+                data-en="Verified alternates folder"
+                data-zh="已验证的替代帧目录"
+              ></label>
+              <div class="path">
+                <input id="alternate" /><button
+                  class="pick"
+                  data-pick="alternate"
+                  data-kind="folder"
+                  aria-label="Alternates"
+                >
+                  …
+                </button>
+              </div>
+            </div>
+            <div class="grow">
+              <label
+                for="parent"
+                data-en="Save under"
+                data-zh="保存到此目录下"
+              ></label>
+              <div class="path">
+                <input id="parent" /><button
+                  class="pick"
+                  data-pick="parent"
+                  data-kind="folder"
+                  aria-label="Parent"
+                >
+                  …
+                </button>
+              </div>
+            </div>
+            <div class="narrow">
+              <label
+                for="copyReserve"
+                data-en="Free MiB"
+                data-zh="预留 MiB"
+              ></label
+              ><input id="copyReserve" type="number" min="0" value="512" />
+            </div>
+            <button
+              class="outline needs"
+              id="assemble"
+              disabled
+              data-en="Review copies"
+              data-zh="预检复制"
+            ></button>
+          </div>
+        </div>
+        <div
+          class="tabbody"
+          role="tabpanel"
+          aria-labelledby="tabPreview"
+          id="previewPane"
+        >
+          <p
+            class="hint"
+            data-en="Export verified frames to a new silent MP4. By default, stops at the first gap."
+            data-zh="把连续的完整帧导出为新的无声 MP4。默认遇到首处断帧即止。"
+          ></p>
+          <div class="actionline">
+            <div class="grow">
+              <label
+                for="output"
+                data-en="New MP4 file"
+                data-zh="新 MP4 保存路径"
+              ></label>
+              <div class="path">
+                <input
+                  id="output"
+                  placeholder="D:\exports\preview.mp4"
+                /><button
+                  type="button"
+                  class="pick"
+                  data-pick="output"
+                  data-kind="output"
+                  aria-label="Choose MP4 file"
+                >
+                  …
+                </button>
+              </div>
+            </div>
+            <div class="narrow">
+              <label for="fps">FPS</label
+              ><input
+                id="fps"
+                type="number"
+                min=".01"
+                max="240"
+                step="any"
+                value="24"
+              />
+            </div>
+            <button
+              class="outline needs"
+              type="button"
+              id="preview"
+              disabled
+              data-en="Export preview"
+              data-zh="导出预览"
+            ></button>
+          </div>
+          <label class="check"
+            ><input type="checkbox" id="skip" /><span
+              data-en="Skip gaps and shorten the timeline"
+              data-zh="跳过断帧并缩短时间线"
+            ></span
+          ></label>
+          <label class="check"
+            ><input type="checkbox" id="hold" /><span
+              data-en="Hold the last good frame across gaps to keep the original duration"
+              data-zh="遇到断帧时重复上一张完整帧，保留原片时长"
+            ></span
+          ></label>
+          <p class="hint" id="duration"></p>
+        </div>
+        <div
+          class="tabbody"
+          role="tabpanel"
+          aria-labelledby="tabPlan"
+          id="planPane"
+          hidden
+        >
+          <p
+            class="hint"
+            data-en="Inspect a trusted project and review the exact frames before starting a local Blender recovery job."
+            data-zh="选择可信的原工程，先检查场景设置并核对具体帧号，再启动本机 Blender 补渲。"
+          ></p>
+          <div class="actionline">
+            <div class="grow">
+              <label
+                for="project"
+                data-en="Blender project"
+                data-zh="Blender 工程"
+              ></label>
+              <div class="path">
+                <input
+                  id="project"
+                  placeholder="D:\projects\mesa.blend"
+                /><button
+                  type="button"
+                  class="pick"
+                  data-pick="project"
+                  data-kind="blend"
+                  aria-label="Choose Blender project"
+                >
+                  …
+                </button>
+              </div>
+            </div>
+            <button
+              class="outline needs"
+              id="plan"
+              type="button"
+              disabled
+              data-en="Inspect & plan"
+              data-zh="检查并生成计划"
+            ></button>
+          </div>
+          <details class="extras">
+            <summary
+              data-en="Blender & device options"
+              data-zh="Blender 与设备选项"
+            ></summary>
+            <div class="actionline">
+              <div class="grow">
+                <label
+                  for="blender"
+                  data-en="Blender executable (optional)"
+                  data-zh="Blender 程序路径（可选）"
+                ></label
+                ><input id="blender" placeholder="Blender" />
+              </div>
+              <div class="grow">
+                <label
+                  for="scene"
+                  data-en="Scene name (optional)"
+                  data-zh="场景名称（可选）"
+                ></label
+                ><input id="scene" placeholder="—" />
+              </div>
+              <div class="narrow">
+                <label for="device" data-en="Device" data-zh="设备"></label
+                ><select id="device">
+                  <option>PROJECT</option>
+                  <option>CPU</option>
+                  <option>CUDA</option>
+                  <option>OPTIX</option>
+                </select>
+              </div>
+            </div>
+            <div class="fields">
+              <div>
+                <label
+                  for="reserve"
+                  data-en="Keep free space (MiB)"
+                  data-zh="预留磁盘空间（MiB）"
+                ></label
+                ><input
+                  id="reserve"
+                  type="number"
+                  min="0"
+                  max="10485760"
+                  value="512"
+                />
+              </div>
+            </div>
+            <small
+              data-en="Checked between frames; a single large frame may exceed the reserve. 0 disables the guard."
+              data-zh="帧与帧之间检查，单张大图仍可能占用预留空间；填 0 表示关闭。"
+            ></small>
+          </details>
+        </div>
+        <div
+          class="tabbody"
+          role="tabpanel"
+          aria-labelledby="tabMerge"
+          id="mergePane"
+          hidden
+        >
+          <p
+            class="hint"
+            data-en="Compare a second computer’s frame folder against the scanned destination. Preview the plan before copying any files."
+            data-zh="将第二台电脑的帧文件夹与当前扫描目录比较，先预检；确认后只复制缺失帧，不覆盖现有文件。"
+          ></p>
+          <div class="actionline">
+            <div class="grow">
+              <label
+                for="source"
+                data-en="Second frame folder"
+                data-zh="另一份帧文件夹"
+              ></label>
+              <div class="path">
+                <input
+                  id="source"
+                  placeholder="E:\other-machine\frames"
+                /><button
+                  type="button"
+                  class="pick"
+                  data-pick="source"
+                  data-kind="folder"
+                  aria-label="Browse source folder"
+                >
+                  …
+                </button>
+              </div>
+            </div>
+            <button
+              class="outline needs"
+              id="merge"
+              type="button"
+              disabled
+              data-en="Check merge"
+              data-zh="预检合并"
+            ></button>
+          </div>
+        </div>
+        <div class="result" id="result" hidden>
+          <p id="resultText"></p>
+          <pre id="cmd"></pre>
+          <button
+            class="tiny"
+            id="copy"
+            type="button"
+            data-en="Copy command"
+            data-zh="复制命令"
+          ></button>
+        </div>
+        <div id="approveBox" class="approve" hidden>
+          <label class="check"
+            ><input id="ackPlan" type="checkbox" /><span
+              id="consent"
+            ></span></label
+          ><button type="button" id="apply" class="outline" disabled></button>
+        </div>
+        <div id="jobBox" class="job" hidden>
+          <div class="sectionHead">
+            <span class="count">JOB</span><strong id="jobTitle"></strong
+            ><button
+              type="button"
+              id="stopJob"
+              class="tiny"
+              data-en="Stop job"
+              data-zh="停止任务"
+            ></button>
+          </div>
+          <progress id="jobProgress" max="1" value="0"></progress>
+          <div id="jobDetail"></div>
+          <button id="useFolder" class="tiny" hidden></button
+          ><small
+            data-en="Keep the launcher running. Original frames are never overwritten."
+            data-zh="请保持启动程序运行。原始帧不会被覆盖。"
+          ></small>
+        </div>
+      </section>
+      <footer>
+        <span>RENDERRESCUE</span
+        ><span
+          data-en="Local files only · no account · no cloud"
+          data-zh="文件不离开本机 · 不需要账号 · 不连接云端"
+        ></span>
+      </footer>
+    </main>
+  </body>
+</html>

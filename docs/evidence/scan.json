@@ -1,0 +1,15 @@
+{
+  "fixture": "533 tiny 64x36 PNGs, 1 corrupt, 1050 absent, original procedural images",
+  "elapsed_seconds": 0.098,
+  "counts": {
+    "valid": 533,
+    "missing": 1050,
+    "corrupt": 1,
+    "busy": 0,
+    "unverified": 0,
+    "mismatch": 0
+  },
+  "repair_ranges": "534-1584",
+  "estimated_remaining_seconds": 12612,
+  "note": "Synthetic local scan; not a 4K benchmark or render-speed claim."
+}

@@ -1,0 +1,19 @@
+name: Feature request
+description: Describe a specific render-recovery workflow that is not covered
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What happened during your workflow?
+      description: What caused the render interruption, and how do you currently recover?
+    validations:
+      required: true
+  - type: textarea
+    id: desired
+    attributes:
+      label: Desired behavior
+      description: Describe the smallest useful improvement and any safety constraints.
+    validations:
+      required: true

@@ -1,0 +1,1 @@
+Offline Chromium 141.0.7390.0 390x844, no overflow, 7/12 to 12/12, #4 and #7, EN/ZH PASS

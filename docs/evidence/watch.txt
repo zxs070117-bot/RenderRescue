@@ -1,0 +1,3 @@
+cold 0.9246 0 {'valid': 40, 'missing': 0, 'corrupt': 0, 'busy': 0, 'unverified': 0, 'mismatch': 0}
+warm 0.001 40 {'valid': 40, 'missing': 0, 'corrupt': 0, 'busy': 0, 'unverified': 0, 'mismatch': 0}
+changed 0.0306 39 {'valid': 39, 'missing': 0, 'corrupt': 1, 'busy': 0, 'unverified': 0, 'mismatch': 0}

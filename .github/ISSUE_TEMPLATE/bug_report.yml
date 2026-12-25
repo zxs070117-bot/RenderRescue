@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a reproducible scan, preview, merge or recovery problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use a trusted test copy and stop other writers before reproducing.
+        Do not upload production projects, personal filenames, private tokens or sensitive logs.
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      options:
+        - Scan / frame verification
+        - Preview MP4
+        - Blender recovery
+        - Merge
+        - Assemble verified sequence
+        - Local dashboard
+        - Installation
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: OS, RenderRescue version, Python, Blender and FFmpeg if relevant.
+      placeholder: Windows 11 / RenderRescue 0.2.0rc3 / Python 3.12
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include a sanitized command or small self-contained sample if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed results
+      description: Include relevant status, pattern, format, range and redacted output.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I used a test copy / verified backups, and have not attached private credentials or sensitive assets.
+          required: true

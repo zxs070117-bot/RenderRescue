@@ -1,0 +1,18 @@
+RenderRescue 0.2.0rc3 | Windows x64 | Release candidate
+解压全部文件，双击 Start_RenderRescue.cmd。无需安装 Python。保留终端窗口。
+可选 Install.cmd 安装到当前用户，不需要管理员权限。安装目录下的示例请先复制再测试。
+如果系统阻止启动，请先核对来源与校验值。不要关闭系统保护。
+卸载前备份放在程序目录下的工作文件。仅删除下面两个安装项。
+Extract the entire ZIP. Run Start_RenderRescue.cmd. Leave the terminal open.
+Install.cmd is optional. Back up your own files before removing these two entries:
+%LOCALAPPDATA%\Programs\RenderRescue-0.2.0rc3
+%APPDATA%\Microsoft\Windows\Start Menu\Programs\RenderRescue-0.2.0rc3.cmd
+CLI: runtime\python.exe -I -X utf8 -m renderrescue --help
+Requires your own Blender for rendering and FFmpeg on PATH for previews.
+补渲需要本机 Blender，导出 MP4 需要把 FFmpeg 加入 PATH。中文教程见 README.zh-CN.md。
+Unsigned. Native Windows and GPU operation require verification. 尚未通过 Windows / GPU 实机验收。
+CPython 3.13.17 (PSF and third-party notices) see runtime/LICENSE.txt
+Pillow 13.0.0 see runtime/pillow-13.0.0.dist-info/licenses/LICENSE
+RenderRescue MIT see LICENSE. No Blender or FFmpeg binaries bundled.
+Check_RenderRescue.cmd runs the core offline self-test in disposable folders.
+双击 Check_RenderRescue.cmd 在临时目录自检，不会查找或改动你的工程。它不测试 GPU。

@@ -1,0 +1,2 @@
+Synthetic 64x36 PNGs. Interrupted at 384. Kept 384, copied 149, remaining 1051. Original hash check passed.
+Transfer including retry and hash checks (seconds): 0.249
